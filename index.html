@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar Application</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <style>
+        :where([class^="ri-"])::before { content: "\f3c2"; }
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* Smooth transitions */
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        
+        /* Event colors */
+        .event-breakfast {
+            background-color: #fef3c7;
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .event-meeting {
+            background-color: #dbeafe;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .event-lunch {
+            background-color: #f0fdf4;
+            border-left: 4px solid #10b981;
+        }
+        
+        .event-happy-hour {
+            background-color: #fdf2f8;
+            border-left: 4px solid #ec4899;
+        }
+        
+        .event-custom {
+            background-color: #e0e7ff;
+            border-left: 4px solid #8b5cf6;
+        }
+        
+        /* Calendar layout */
+        .calendar-container {
+            width: 48%;
+        }
+        
+        .sidebar-container {
+            width: 52%;
+        }
+        
+        /* Sidebar styling */
+        .sidebar-container {
+            padding: 1.5rem;
+        }
+        
+        .fruit-container {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .month-calendars-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .month-calendar {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            flex: 1;
+        }
+        
+        .month-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        
+        .month-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .month-nav-button {
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4b5563;
+            transition: color 0.3s;
+        }
+        
+        .month-nav-button:hover {
+            color: #1f2937;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.25rem;
+            font-size: 0.75rem;
+        }
+        
+        .calendar-header {
+            text-align: center;
+            font-weight: 500;
+            color: #4b5563;
+            padding: 0.25rem;
+        }
+        
+        .calendar-day {
+            text-align: center;
+            padding: 0.25rem;
+            color: #1f2937;
+        }
+        
+        .week-number {
+            text-align: center;
+            padding: 0.25rem;
+            font-size: 0.6rem;
+            color: #6b7280;
+        }
+        
+        .current-day {
+            background-color: #3b82f6;
+            color: white;
+            border-radius: 0.25rem;
+        }
+        
+        /* Calendar views */
+        .calendar-view {
+            display: none;
+        }
+        
+        .calendar-view.active {
+            display: block;
+        }
+        
+        /* Year view */
+        .year-view {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 1rem;
+        }
+        
+        .year-month {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .year-month-title {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .year-month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.25rem;
+            font-size: 0.75rem;
+        }
+        
+        .year-month-day {
+            text-align: center;
+            padding: 0.25rem;
+        }
+        
+        /* Month view */
+        .month-view {
+            padding: 1rem;
+        }
+        
+        .month-view-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .month-view-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-auto-rows: 1fr;
+            min-height: 500px;
+        }
+        
+        .month-view-day {
+            border-right: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0.5rem;
+            min-height: 100px;
+        }
+        
+        .month-view-day:nth-child(7n) {
+            border-right: none;
+        }
+        
+        .month-view-day-header {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Week view */
+        .week-view {
+            padding: 1rem;
+        }
+        
+        .week-view-header {
+            display: grid;
+            grid-template-columns: 50px repeat(7, 1fr);
+            text-align: center;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .week-view-grid {
+            display: grid;
+            grid-template-columns: 50px repeat(7, 1fr);
+        }
+        
+        .week-view-time {
+            text-align: right;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            color: #6b7280;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .week-view-day {
+            border-right: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+            min-height: 60px;
+            position: relative;
+        }
+        
+        .week-view-day:last-child {
+            border-right: none;
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+        
+        /* Event Modal Styles - Updated to match image */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 24px;
+            z-index: 50;
+        }
+
+        .modal {
+            width: min(720px, 100%);
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .modal header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .icon-btn {
+            display: inline-grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #000000;
+            cursor: pointer;
+        }
+
+        .icon-btn:hover {
+            background: #f1f5f9;
+        }
+
+        form {
+            padding: 20px 22px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #000000;
+        }
+
+        input[type="text"],
+        input[type="datetime-local"],
+        input[type="url"],
+        input[type="date"],
+        input[type="time"],
+        textarea {
+            width: 100%;
+            padding: 12px 12px;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #000000;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .date-time-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .date-time-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .date-time-group label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .date-time-group input {
+            padding: 10px 12px;
+        }
+
+        .cat-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .cat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 12px;
+            background: #ffffff;
+            color: #000000;
+            cursor: pointer;
+            transition: 0.18s ease;
+            font-size: 14px;
+        }
+
+        .cat:hover {
+            background: #f1f5f9;
+        }
+
+        .cat.active {
+            background: #3b82f6;
+            color: #ffffff;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 12px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+
+        .swatches {
+            display: flex;
+            gap: 12px;
+            padding-top: 12px;
+        }
+
+        .swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+        }
+
+        .swatch.selected {
+            box-shadow: 0 0 0 2px #3b82f6;
+        }
+
+        .picker {
+            padding-top: 12px;
+        }
+
+        .img-preview {
+            margin-top: 10px;
+            border: 1px dashed #e5e7eb;
+            border-radius: 6px;
+            padding: 10px;
+            display: grid;
+            place-items: center;
+            background: #ffffff;
+        }
+
+        .img-preview img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn {
+            border-radius: 6px;
+            padding: 10px 16px;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #000000;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background: #f1f5f9;
+        }
+
+        .btn.primary {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        .btn.primary:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        .btn.danger {
+            background: #ffffff;
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+
+        .btn.danger:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn.secondary {
+            background: #ffffff;
+            border-color: #e5e7eb;
+            color: #000000;
+        }
+
+        .btn.secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .divider {
+            height: 1px;
+            background-color: #e5e7eb;
+            margin: 16px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="flex h-screen">
+        <!-- Main Calendar Area (Left Side - <50% width) -->
+        <div class="calendar-container bg-white border-r border-gray-200 flex flex-col">
+            <!-- Header -->
+            <div class="p-4 border-b border-gray-200">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-6 h-6 flex items-center justify-center cursor-pointer hover:bg-gray-100 rounded">
+                            <i class="ri-calendar-line text-red-500 ri-lg"></i>
+                        </div>
+                        <div class="w-6 h-6 flex items-center justify-center cursor-pointer hover:bg-gray-100 rounded">
+                            <i class="ri-calendar-2-line text-red-500 ri-lg"></i>
+                        </div>
+                        <div class="w-6 h-6 flex items-center justify-center cursor-pointer hover:bg-gray-100 rounded">
+                            <i class="ri-calendar-check-line text-red-500 ri-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-lg font-medium text-green-600" id="current-date">October 29, 2025</div>
+                    <div class="flex items-center space-x-1">
+                        <div class="w-8 h-8 flex items-center justify-center">
+                            <i class="ri-calendar-line text-red-500"></i>
+                        </div>
+                        <span class="text-sm font-medium text-red-500">31</span>
+                        <div class="w-8 h-8 flex items-center justify-center">
+                            <i class="ri-calendar-line text-red-500"></i>
+                        </div>
+                        <span class="text-sm font-medium text-red-500">7</span>
+                        <div class="w-8 h-8 flex items-center justify-center">
+                            <i class="ri-calendar-line text-red-500"></i>
+                        </div>
+                        <span class="text-sm font-medium text-red-500">1</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <button id="prev-day" class="w-8 h-8 flex items-center justify-center bg-gray-600 text-white rounded !rounded-button hover:bg-gray-700 transition-all">
+                            <i class="ri-arrow-left-line"></i>
+                        </button>
+                        <button id="next-day" class="w-8 h-8 flex items-center justify-center bg-gray-600 text-white rounded !rounded-button hover:bg-gray-700 transition-all">
+                            <i class="ri-arrow-right-line"></i>
+                        </button>
+                        <button id="today-btn" class="px-3 py-1 bg-gray-600 text-white text-sm rounded !rounded-button whitespace-nowrap hover:bg-gray-700 transition-all">today</button>
+                    </div>
+                    
+                    <h2 class="text-xl font-semibold" id="display-date">October 29, 2025</h2>
+                    
+                    <div class="flex bg-gray-600 rounded !rounded-button overflow-hidden">
+                        <button class="view-btn px-3 py-1 text-white text-sm whitespace-nowrap hover:bg-gray-700 transition-all" data-view="year">year</button>
+                        <button class="view-btn px-3 py-1 text-white text-sm whitespace-nowrap hover:bg-gray-700 transition-all" data-view="month">month</button>
+                        <button class="view-btn px-3 py-1 text-white text-sm whitespace-nowrap hover:bg-gray-700 transition-all" data-view="week">week</button>
+                        <button class="view-btn px-3 py-1 bg-white text-gray-600 text-sm whitespace-nowrap" data-view="day">day</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Content -->
+            <div class="flex-1 overflow-auto custom-scrollbar">
+                <!-- Day View -->
+                <div id="day-view" class="calendar-view active">
+                    <div class="flex">
+                        <!-- Week indicator -->
+                        <div class="w-12 bg-gray-100 text-center py-2">
+                            <span class="text-xs font-medium text-gray-600">W 44</span>
+                        </div>
+                        
+                        <!-- Day header -->
+                        <div class="flex-1">
+                            <div class="bg-gray-100 p-2 text-center border-b border-gray-200">
+                                <span class="text-sm font-medium" id="day-name">Wednesday</span>
+                            </div>
+                            
+                            <!-- Time slots -->
+                            <div class="relative">
+                                <!-- Time labels and events -->
+                                <div class="space-y-0">
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">8am</div>
+                                        <div class="flex-1 relative">
+                                            <div class="event-breakfast absolute inset-0 flex items-center rounded-r cursor-pointer hover:opacity-90 transition-all" data-event-id="1">
+                                                <div class="w-1 h-6 bg-yellow-500 mr-2"></div>
+                                                <span class="text-sm">Breakfast</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">9am</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">10am</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">11am</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">12pm</div>
+                                        <div class="flex-1 relative">
+                                            <div class="event-lunch absolute inset-0 flex items-center rounded-r cursor-pointer hover:opacity-90 transition-all" data-event-id="2">
+                                                <div class="w-1 h-6 bg-green-500 mr-2"></div>
+                                                <span class="text-sm">Lunch</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">1pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">2pm</div>
+                                        <div class="flex-1 relative">
+                                            <div class="event-meeting absolute inset-0 flex items-center rounded-r cursor-pointer hover:opacity-90 transition-all" data-event-id="3">
+                                                <div class="w-1 h-6 bg-blue-500 mr-2"></div>
+                                                <span class="text-sm">Meeting</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">3pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">4pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">5pm</div>
+                                        <div class="flex-1 relative">
+                                            <div class="event-happy-hour absolute inset-0 flex items-center rounded-r cursor-pointer hover:opacity-90 transition-all" data-event-id="4">
+                                                <div class="w-1 h-6 bg-pink-500 mr-2"></div>
+                                                <span class="text-sm">Happy Hour</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">6pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">7pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">8pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">9pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12 border-b border-gray-100">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">10pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                    
+                                    <div class="flex items-center h-12">
+                                        <div class="w-12 text-xs text-gray-500 text-right pr-2">11pm</div>
+                                        <div class="flex-1"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Week View -->
+                <div id="week-view" class="calendar-view">
+                    <div class="week-view">
+                        <div class="week-view-header">
+                            <div></div>
+                            <div>Mon</div>
+                            <div>Tue</div>
+                            <div>Wed</div>
+                            <div>Thu</div>
+                            <div>Fri</div>
+                            <div>Sat</div>
+                            <div>Sun</div>
+                        </div>
+                        <div class="week-view-grid">
+                            <!-- Time slots will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Month View -->
+                <div id="month-view" class="calendar-view">
+                    <div class="month-view">
+                        <div class="month-view-header">
+                            <div>Mon</div>
+                            <div>Tue</div>
+                            <div>Wed</div>
+                            <div>Thu</div>
+                            <div>Fri</div>
+                            <div>Sat</div>
+                            <div>Sun</div>
+                        </div>
+                        <div class="month-view-grid">
+                            <!-- Days will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Year View -->
+                <div id="year-view" class="calendar-view">
+                    <div class="year-view">
+                        <!-- Months will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="sidebar-container bg-gray-50 custom-scrollbar overflow-auto">
+            <!-- Fruit Element -->
+            <div class="fruit-container">
+                <div class="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden">
+                    <img id="fruit-image" src="https://i.postimg.cc/P5kTCnJ9/mango.png" alt="Seasonal Fruit" class="w-full h-full object-cover object-center">
+                </div>
+                <p id="fruit-text" class="text-gray-800 font-medium">Enjoy a mango today!</p>
+            </div>
+            
+            <!-- Month Calendars - Horizontal Layout -->
+            <div class="month-calendars-container">
+                <!-- October 2025 Calendar -->
+                <div class="month-calendar">
+                    <div class="month-header">
+                        <button id="prev-month" class="month-nav-button">
+                            <i class="ri-arrow-left-line"></i>
+                        </button>
+                        <h3 id="current-month" class="month-title">October 2025</h3>
+                        <button id="next-month" class="month-nav-button">
+                            <i class="ri-arrow-right-line"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="calendar-grid">
+                        <div class="calendar-header"></div>
+                        <div class="calendar-header">M</div>
+                        <div class="calendar-header">T</div>
+                        <div class="calendar-header">W</div>
+                        <div class="calendar-header">T</div>
+                        <div class="calendar-header">F</div>
+                        <div class="calendar-header">S</div>
+                        <div class="calendar-header">S</div>
+                        
+                        <div class="week-number">40</div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day">1</div>
+                        <div class="calendar-day">2</div>
+                        <div class="calendar-day">3</div>
+                        <div class="calendar-day">4</div>
+                        <div class="calendar-day">5</div>
+                        
+                        <div class="week-number">41</div>
+                        <div class="calendar-day">6</div>
+                        <div class="calendar-day">7</div>
+                        <div class="calendar-day">8</div>
+                        <div class="calendar-day">9</div>
+                        <div class="calendar-day">10</div>
+                        <div class="calendar-day">11</div>
+                        <div class="calendar-day">12</div>
+                        
+                        <div class="week-number">42</div>
+                        <div class="calendar-day">13</div>
+                        <div class="calendar-day">14</div>
+                        <div class="calendar-day">15</div>
+                        <div class="calendar-day">16</div>
+                        <div class="calendar-day">17</div>
+                        <div class="calendar-day">18</div>
+                        <div class="calendar-day">19</div>
+                        
+                        <div class="week-number">43</div>
+                        <div class="calendar-day">20</div>
+                        <div class="calendar-day">21</div>
+                        <div class="calendar-day">22</div>
+                        <div class="calendar-day">23</div>
+                        <div class="calendar-day">24</div>
+                        <div class="calendar-day">25</div>
+                        <div class="calendar-day">26</div>
+                        
+                        <div class="week-number">44</div>
+                        <div class="calendar-day">27</div>
+                        <div class="calendar-day">28</div>
+                        <div class="calendar-day current-day">29</div>
+                        <div class="calendar-day">30</div>
+                        <div class="calendar-day">31</div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                    </div>
+                </div>
+                
+                <!-- November 2025 Calendar -->
+                <div class="month-calendar">
+                    <div class="month-header">
+                        <button id="prev-month-2" class="month-nav-button">
+                            <i class="ri-arrow-left-line"></i>
+                        </button>
+                        <span id="next-month-name" class="month-title">November 2025</span>
+                        <button id="next-month-nav" class="month-nav-button">
+                            <i class="ri-arrow-right-line"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="calendar-grid">
+                        <div class="calendar-header"></div>
+                        <div class="calendar-header">M</div>
+                        <div class="calendar-header">T</div>
+                        <div class="calendar-header">W</div>
+                        <div class="calendar-header">T</div>
+                        <div class="calendar-header">F</div>
+                        <div class="calendar-header">S</div>
+                        <div class="calendar-header">S</div>
+                        
+                        <div class="week-number">44</div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day">1</div>
+                        <div class="calendar-day">2</div>
+                        
+                        <div class="week-number">45</div>
+                        <div class="calendar-day">3</div>
+                        <div class="calendar-day">4</div>
+                        <div class="calendar-day">5</div>
+                        <div class="calendar-day">6</div>
+                        <div class="calendar-day">7</div>
+                        <div class="calendar-day">8</div>
+                        <div class="calendar-day">9</div>
+                        
+                        <div class="week-number">46</div>
+                        <div class="calendar-day">10</div>
+                        <div class="calendar-day">11</div>
+                        <div class="calendar-day">12</div>
+                        <div class="calendar-day">13</div>
+                        <div class="calendar-day">14</div>
+                        <div class="calendar-day">15</div>
+                        <div class="calendar-day">16</div>
+                        
+                        <div class="week-number">47</div>
+                        <div class="calendar-day">17</div>
+                        <div class="calendar-day">18</div>
+                        <div class="calendar-day">19</div>
+                        <div class="calendar-day">20</div>
+                        <div class="calendar-day">21</div>
+                        <div class="calendar-day">22</div>
+                        <div class="calendar-day">23</div>
+                        
+                        <div class="week-number">48</div>
+                        <div class="calendar-day">24</div>
+                        <div class="calendar-day">25</div>
+                        <div class="calendar-day">26</div>
+                        <div class="calendar-day">27</div>
+                        <div class="calendar-day">28</div>
+                        <div class="calendar-day">29</div>
+                        <div class="calendar-day">30</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3 class="font-medium text-sm mb-3">Quick Actions</h3>
+                <div class="flex space-x-2">
+                    <button id="new-event-btn" class="flex-1 bg-blue-500 text-white py-2 rounded text-sm hover:bg-blue-600 transition-all">
+                        <i class="ri-add-line mr-1"></i> New Event
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Creation Modal - Updated to match image -->
+    <div id="event-modal" class="modal-overlay hidden">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <header>
+                <h3 id="modal-title">Add Event</h3>
+                <button class="icon-btn" id="close-x" aria-label="Close">
+                    <i class="ri-close-line"></i>
+                </button>
+            </header>
+            <form id="event-form">
+                <div class="form-group">
+                    <label for="title">Event Text</label>
+                    <input id="title" type="text" placeholder="Enter event title" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>From</label>
+                    <div class="date-time-row">
+                        <div class="date-time-group">
+                            <label>Date</label>
+                            <input id="from-date" type="date" value="2025-10-08" />
+                        </div>
+                        <div class="date-time-group">
+                            <label>Time</label>
+                            <input id="from-time" type="time" value="19:30" />
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>To</label>
+                    <div class="date-time-row">
+                        <div class="date-time-group">
+                            <label>Date</label>
+                            <input id="to-date" type="date" value="2025-10-08" />
+                        </div>
+                        <div class="date-time-group">
+                            <label>Time</label>
+                            <input id="to-time" type="time" value="20:30" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <div class="cat-row" id="cat-row">
+                        <button class="cat active" type="button" data-cat="alarm"><i class="ri-alarm-line"></i> Alarm</button>
+                        <button class="cat" type="button" data-cat="appointment"><i class="ri-calendar-event-line"></i> Appointment</button>
+                        <button class="cat" type="button" data-cat="phone"><i class="ri-phone-line"></i> Phone Call</button>
+                        <button class="cat" type="button" data-cat="meeting"><i class="ri-team-line"></i> Meeting</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Stripe Color</label>
+                    <div class="tabs" role="tablist">
+                        <div class="tab active" role="tab" data-tab="swatches">Colors</div>
+                        <div class="tab" role="tab" data-tab="picker">Color Picker</div>
+                    </div>
+                    <div id="swatches" class="swatches" role="tabpanel">
+                        <div class="swatch selected" data-color="#2563eb" style="background:#2563eb"></div>
+                        <div class="swatch" data-color="#10b981" style="background:#10b981"></div>
+                        <div class="swatch" data-color="#f59e0b" style="background:#f59e0b"></div>
+                        <div class="swatch" data-color="#ef4444" style="background:#ef4444"></div>
+                        <div class="swatch" data-color="#8b5cf6" style="background:#8b5cf6"></div>
+                        <div class="swatch" data-color="#9ca3af" style="background:#9ca3af"></div>
+                    </div>
+                    <div id="picker" class="picker hidden" role="tabpanel">
+                        <input id="color-input" type="color" value="#2563eb" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="img-url">Image URL (optional)</label>
+                    <input id="img-url" type="url" placeholder="https://…/image.jpg" />
+                    <div class="img-preview hidden" id="img-preview">
+                        <img id="preview" alt="Event image preview" />
+                    </div>
+                </div>
+
+                <div class="footer">
+                    <div>
+                        <button class="btn danger" id="delete-btn" type="button">Delete</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn secondary" id="close-btn" type="button">Close</button>
+                        <button class="btn primary" type="submit">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Calendar state
+            let currentDate = new Date(2025, 9, 29); // October 29, 2025
+            let currentView = 'day';
+            let events = [
+                { id: 1, name: 'Breakfast', date: '2025-10-29', time: '08:00', color: '#f59e0b', description: 'Morning breakfast' },
+                { id: 2, name: 'Lunch', date: '2025-10-29', time: '12:00', color: '#10b981', description: 'Lunch break' },
+                { id: 3, name: 'Meeting', date: '2025-10-29', time: '14:00', color: '#3b82f6', description: 'Team meeting' },
+                { id: 4, name: 'Happy Hour', date: '2025-10-29', time: '17:00', color: '#ec4899', description: 'After work drinks' }
+            ];
+            let editingEventId = null;
+
+            // Date navigation for day view
+            const prevDayBtn = document.getElementById('prev-day');
+            const nextDayBtn = document.getElementById('next-day');
+            const todayBtn = document.getElementById('today-btn');
+            
+            // Update date display
+            function updateDateDisplay() {
+                const dateElements = document.querySelectorAll('#display-date, #current-date');
+                const dayNameElement = document.getElementById('day-name');
+                
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const formattedDate = currentDate.toLocaleDateString('en-US', options);
+                
+                dateElements.forEach(el => {
+                    el.textContent = formattedDate;
+                });
+                
+                dayNameElement.textContent = currentDate.toLocaleDateString('en-US', { weekday: 'long' });
+                
+                // Update calendar views
+                updateCalendarViews();
+            }
+            
+            // Initialize date display
+            updateDateDisplay();
+            
+            // Event listeners for date navigation
+            prevDayBtn.addEventListener('click', function() {
+                if (currentView === 'day') {
+                    currentDate.setDate(currentDate.getDate() - 1);
+                } else if (currentView === 'week') {
+                    currentDate.setDate(currentDate.getDate() - 7);
+                } else if (currentView === 'month') {
+                    currentDate.setMonth(currentDate.getMonth() - 1);
+                } else if (currentView === 'year') {
+                    currentDate.setFullYear(currentDate.getFullYear() - 1);
+                }
+                updateDateDisplay();
+            });
+            
+            nextDayBtn.addEventListener('click', function() {
+                if (currentView === 'day') {
+                    currentDate.setDate(currentDate.getDate() + 1);
+                } else if (currentView === 'week') {
+                    currentDate.setDate(currentDate.getDate() + 7);
+                } else if (currentView === 'month') {
+                    currentDate.setMonth(currentDate.getMonth() + 1);
+                } else if (currentView === 'year') {
+                    currentDate.setFullYear(currentDate.getFullYear() + 1);
+                }
+                updateDateDisplay();
+            });
+            
+            todayBtn.addEventListener('click', function() {
+                currentDate = new Date();
+                updateDateDisplay();
+            });
+            
+            // View switching
+            const viewButtons = document.querySelectorAll('.view-btn');
+            
+            viewButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const view = this.getAttribute('data-view');
+                    
+                    // Update button styles
+                    viewButtons.forEach(btn => {
+                        btn.classList.remove('bg-white', 'text-gray-600');
+                        btn.classList.add('text-white');
+                    });
+                    
+                    this.classList.add('bg-white', 'text-gray-600');
+                    this.classList.remove('text-white');
+                    
+                    // Switch view
+                    switchView(view);
+                });
+            });
+            
+            function switchView(view) {
+                currentView = view;
+                
+                // Hide all views
+                document.querySelectorAll('.calendar-view').forEach(view => {
+                    view.classList.remove('active');
+                });
+                
+                // Show selected view
+                document.getElementById(`${view}-view`).classList.add('active');
+                
+                // Update calendar views
+                updateCalendarViews();
+            }
+            
+            function updateCalendarViews() {
+                // In a full implementation, this would update each view with the correct dates
+                // For now, we'll just log the current view and date
+                console.log(`Current view: ${currentView}, Date: ${currentDate.toDateString()}`);
+            }
+            
+            // Month navigation for sidebar
+            let currentMonthIndex = 9; // October (0-based)
+
+            const months = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+
+            const fruitData = {
+                0: { // Jan-Feb
+                    image: 'https://i.postimg.cc/636J9TYG/orange.png',
+                    text: 'Enjoy fresh oranges!'
+                },
+                2: { // Mar-Apr
+                    image: 'https://i.postimg.cc/SsbRVLSH/pomegranate.png',
+                    text: 'Enjoy pomegranate!'
+                },
+                4: { // May-Jun
+                    image: 'https://i.postimg.cc/ZYBZ0vJB/apple.png',
+                    text: 'Enjoy crisp apples!'
+                },
+                6: { // Jul-Aug
+                    image: 'https://i.postimg.cc/659TsXwh/banana.png',
+                    text: 'Enjoy juicy banana!'
+                },
+                8: { // Sep-Oct
+                    image: 'https://i.postimg.cc/Kv2VF1jb/mango.png',
+                    text: 'Enjoy a mango today!'
+                },
+                10: { // Nov-Dec
+                    image: 'https://i.postimg.cc/DZTnqrw7/apricot.png',
+                    text: 'Enjoy tropical apricot!'
+                }
+            };
+
+            function updateFruitDisplay(monthIndex) {
+                const fruitPairIndex = Math.floor(monthIndex / 2) * 2;
+                const fruit = fruitData[fruitPairIndex];
+
+                document.getElementById('fruit-image').src = fruit.image;
+                document.getElementById('fruit-text').textContent = fruit.text;
+            }
+
+            function updateMonthDisplay() {
+                document.getElementById('current-month').textContent = months[currentMonthIndex] + ' 2025';
+                const nextMonth = (currentMonthIndex + 1) % 12;
+                document.getElementById('next-month-name').textContent = months[nextMonth] + ' 2025';
+                updateFruitDisplay(currentMonthIndex);
+            }
+
+            document.getElementById('prev-month').addEventListener('click', function() {
+                currentMonthIndex = (currentMonthIndex - 1 + 12) % 12;
+                updateMonthDisplay();
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+            });
+
+            document.getElementById('next-month').addEventListener('click', function() {
+                currentMonthIndex = (currentMonthIndex + 1) % 12;
+                updateMonthDisplay();
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+            });
+
+            document.getElementById('prev-month-2').addEventListener('click', function() {
+                currentMonthIndex = (currentMonthIndex - 1 + 12) % 12;
+                updateMonthDisplay();
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+            });
+
+            document.getElementById('next-month-nav').addEventListener('click', function() {
+                currentMonthIndex = (currentMonthIndex + 1) % 12;
+                updateMonthDisplay();
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+            });
+
+            updateFruitDisplay(currentMonthIndex);
+            
+            // Calendar date selection
+            const calendarDates = document.querySelectorAll('.calendar-day');
+            
+            calendarDates.forEach(date => {
+                if (date.textContent && !isNaN(date.textContent.trim())) {
+                    date.addEventListener('click', function() {
+                        calendarDates.forEach(d => {
+                            d.classList.remove('current-day');
+                        });
+                        
+                        this.classList.add('current-day');
+                    });
+                }
+            });
+            
+            // Event creation functionality
+            const newEventBtn = document.getElementById('new-event-btn');
+            const eventModal = document.getElementById('event-modal');
+            const closeX = document.getElementById('close-x');
+            const closeBtn = document.getElementById('close-btn');
+            const deleteBtn = document.getElementById('delete-btn');
+            const eventForm = document.getElementById('event-form');
+            
+            // Event modal functionality
+            newEventBtn.addEventListener('click', function() {
+                editingEventId = null;
+                eventModal.classList.remove('hidden');
+                
+                // Set default date to current date
+                const year = currentDate.getFullYear();
+                const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+                const day = String(currentDate.getDate()).padStart(2, '0');
+                
+                // Set default time to next hour
+                const nextHour = new Date();
+                nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0);
+                const fromTime = `${String(nextHour.getHours()).padStart(2, '0')}:00`;
+                const toTime = `${String(nextHour.getHours() + 1).padStart(2, '0')}:00`;
+                
+                document.getElementById('from-date').value = `${year}-${month}-${day}`;
+                document.getElementById('from-time').value = fromTime;
+                document.getElementById('to-date').value = `${year}-${month}-${day}`;
+                document.getElementById('to-time').value = toTime;
+                
+                // Reset form
+                eventForm.reset();
+                
+                // Hide delete button for new events
+                deleteBtn.style.display = 'none';
+            });
+            
+            closeX.addEventListener('click', function() {
+                eventModal.classList.add('hidden');
+            });
+            
+            closeBtn.addEventListener('click', function() {
+                eventModal.classList.add('hidden');
+            });
+            
+            // Categories
+            document.getElementById('cat-row').addEventListener('click', (e) => {
+                const btn = e.target.closest('.cat');
+                if (!btn) return;
+                document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                btn.focus();
+            });
+
+            // Tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.addEventListener('click', () => {
+                tabs.forEach(x => x.classList.remove('active'));
+                t.classList.add('active');
+                const name = t.dataset.tab;
+                document.getElementById('swatches').classList.toggle('hidden', name !== "swatches");
+                document.getElementById('picker').classList.toggle('hidden', name !== "picker");
+            }));
+
+            // Swatches
+            let stripeColor = '#2563eb';
+            document.getElementById('swatches').addEventListener('click', (e) => {
+                const sw = e.target.closest('.swatch');
+                if (!sw) return;
+                document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+                sw.classList.add('selected');
+                stripeColor = sw.dataset.color;
+                document.getElementById('color-input').value = stripeColor;
+            });
+
+            // Color picker sync
+            document.getElementById('color-input').addEventListener('input', (e) => {
+                stripeColor = e.target.value;
+                document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+            });
+
+            // Image URL preview
+            const urlInput = document.getElementById('img-url');
+            const previewWrap = document.getElementById('img-preview');
+            const previewImg = document.getElementById('preview');
+            
+            function updatePreview() {
+                const v = urlInput.value.trim();
+                if (v) {
+                    previewWrap.classList.remove('hidden');
+                    previewImg.src = v;
+                } else {
+                    previewWrap.classList.add('hidden');
+                    previewImg.removeAttribute('src');
+                }
+            }
+            
+            urlInput.addEventListener('change', updatePreview);
+            urlInput.addEventListener('input', updatePreview);
+
+            // Delete button functionality
+            deleteBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to delete this event?')) {
+                    if (editingEventId) {
+                        // Remove event from events array
+                        events = events.filter(event => event.id !== editingEventId);
+                        updateCalendarEvents();
+                        alert('Event deleted successfully.');
+                    } else {
+                        alert('No event to delete.');
+                    }
+                    eventModal.classList.add('hidden');
+                }
+            });
+
+            // Save (demo only)
+            eventForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const data = {
+                    title: document.getElementById('title').value,
+                    fromDate: document.getElementById('from-date').value,
+                    fromTime: document.getElementById('from-time').value,
+                    toDate: document.getElementById('to-date').value,
+                    toTime: document.getElementById('to-time').value,
+                    category: document.querySelector('.cat.active')?.dataset.cat,
+                    stripeColor,
+                    image: document.getElementById('img-url').value.trim()
+                };
+                
+                if (editingEventId) {
+                    // Update existing event
+                    const eventIndex = events.findIndex(event => event.id === editingEventId);
+                    if (eventIndex !== -1) {
+                        events[eventIndex] = {
+                            ...events[eventIndex],
+                            name: data.title,
+                            color: stripeColor
+                        };
+                    }
+                } else {
+                    // Create new event
+                    const newEvent = {
+                        id: events.length > 0 ? Math.max(...events.map(e => e.id)) + 1 : 1,
+                        name: data.title,
+                        date: data.fromDate,
+                        time: data.fromTime,
+                        color: stripeColor,
+                        description: '',
+                        image: data.image
+                    };
+                    events.push(newEvent);
+                }
+                
+                console.log('Event payload', data);
+                alert('Event saved successfully!');
+                eventModal.classList.add('hidden');
+                updateCalendarEvents();
+            });
+            
+            // Event click handlers for existing events
+            const eventElements = document.querySelectorAll('.event-breakfast, .event-meeting, .event-lunch, .event-happy-hour, .event-custom');
+            
+            eventElements.forEach(event => {
+                event.addEventListener('click', function() {
+                    const eventId = this.getAttribute('data-event-id');
+                    if (eventId) {
+                        editEvent(parseInt(eventId));
+                    }
+                });
+            });
+            
+            function editEvent(eventId) {
+                const event = events.find(e => e.id === eventId);
+                if (event) {
+                    editingEventId = eventId;
+                    
+                    // Show delete button for existing events
+                    deleteBtn.style.display = 'block';
+                    
+                    // Populate form with event data
+                    document.getElementById('title').value = event.name;
+                    
+                    // Set date and time
+                    document.getElementById('from-date').value = event.date;
+                    document.getElementById('from-time').value = event.time;
+                    
+                    // Set a default end time (1 hour later)
+                    const fromDateTime = new Date(`${event.date}T${event.time}`);
+                    fromDateTime.setHours(fromDateTime.getHours() + 1);
+                    const toDate = fromDateTime.toISOString().split('T')[0];
+                    const toTime = `${String(fromDateTime.getHours()).padStart(2, '0')}:${String(fromDateTime.getMinutes()).padStart(2, '0')}`;
+                    document.getElementById('to-date').value = toDate;
+                    document.getElementById('to-time').value = toTime;
+                    
+                    // Set category based on event type
+                    const categoryButtons = document.querySelectorAll('.cat');
+                    categoryButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        if (event.name.toLowerCase().includes(btn.dataset.cat)) {
+                            btn.classList.add('active');
+                        }
+                    });
+                    
+                    // If no category matches, default to appointment
+                    if (!document.querySelector('.cat.active')) {
+                        categoryButtons[1].classList.add('active');
+                    }
+                    
+                    // Set color
+                    const swatches = document.querySelectorAll('.swatch');
+                    swatches.forEach(sw => {
+                        sw.classList.remove('selected');
+                        if (sw.dataset.color === event.color) {
+                            sw.classList.add('selected');
+                            stripeColor = event.color;
+                        }
+                    });
+                    
+                    // Show image if available
+                    if (event.image) {
+                        document.getElementById('img-url').value = event.image;
+                        updatePreview();
+                    }
+                    
+                    eventModal.classList.remove('hidden');
+                }
+            }
+            
+            function updateCalendarEvents() {
+                // In a full implementation, this would update the calendar with the current events
+                console.log('Events updated:', events);
+                
+                // Update the UI to reflect the current events
+                // This is a simplified version - in a real app, you'd update the DOM
+                // to show/hide events based on the events array
+            }
+        });
+    </script>
+</body>
+</html>
